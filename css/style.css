@@ -292,7 +292,7 @@ tfoot{ background:#edf2f7; font-weight:bold; }
 /* ===== VOICE SLIDER ===== */
 .partner-head{ display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:15px; }
 .partner-head h3{ margin:0; }
-.voice-controls{ display:flex; align-items:center; gap:12px; }
+.voice-controls{ flex-wrap:wrap; display:flex; align-items:center; gap:12px; }
 .switch{ display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; position:relative; }
 .switch input{ position:absolute; opacity:0; width:1px; height:1px; }
 .slider{ width:48px; height:26px; border-radius:26px; background:#9ca3af; position:relative; transition:.25s; }
@@ -300,4 +300,5 @@ tfoot{ background:#edf2f7; font-weight:bold; }
 .switch input:checked + .slider{ background:var(--success); }
 .switch input:checked + .slider::after{ transform:translateX(22px); }
 .switch input:focus-visible + .slider{ outline:3px solid gold; outline-offset:2px; }
+#speakLang{ width:auto; padding:7px 12px; }
 #speakCards{ width:auto; padding:8px 14px; background:var(--primary); }
