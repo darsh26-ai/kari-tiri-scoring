@@ -37,10 +37,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Update voice button based on toggle and active round
-    function updateVoiceControls() {
+   function updateVoiceControls() {
 
-        if (!speakButton || !voiceToggle) {
-            return;
-        }
+    if (!speakButton || !voiceToggle) {
+        return;
+    }
 
-        const voiceEnabled = voiceToggle
+    const voiceEnabled = voiceToggle.checked;
+
+    if (voiceStatus) {
+        voiceStatus.textContent =
+            voiceEnabled ? "ON" : "OFF";
+    }
+
+    speakButton.disabled =
+        !voiceEnabled || !currentRound;
+
+    if (!voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+}
