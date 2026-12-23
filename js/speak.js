@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const suitNames = { "♠": "Spades", "♥": "Hearts", "♦": "Diamonds", "♣": "Clubs" };
     const rankNames = { A: "Ace", K: "King", Q: "Queen", J: "Jack", "3": "Three" };
 
-    const guSuits = { "♠": "કાળી", "♥": "લાલ", "♦": "ચરકટ", "♣": "ફલ્લી" };
+    const guSuits = { "♠": "કાડી", "♥": "લાલ", "♦": "ચરકટ", "♣": "ફલ્લી" };
     /* [card name, "of", First, Second] - endings follow the card's gender */
     const male = ["નો", "પહેલો", "બીજો"];
     const female = ["ની", "પહેલી", "બીજી"];
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const phrases = {
         en: { intro: "Partner cards. ", none: "No partner cards selected" },
-        gu: { intro: "પાર્ટનર પત્તાં. ", none: "કોઈ પાર્ટનર પત્તું પસંદ કર્યું નથી" }
+        gu: { intro: "પાર્ટનર ના પત્તાં. ", none: "કોઈ પાર્ટનર પત્તું પસંદ કર્યું નથી" }
     };
 
     const language = document.getElementById("speakLang");
