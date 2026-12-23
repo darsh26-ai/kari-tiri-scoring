@@ -23,127 +23,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* ========================================
-       SPEAK PARTNER CARDS
+       VOICE ANNOUNCEMENT CONTROLS
     ======================================== */
 
     const speakButton =
         document.getElementById("speakPartnerCards");
 
-    if (speakButton) {
+    const voiceToggle =
+        document.getElementById("voiceToggle");
 
-        speakButton.addEventListener("click", function () {
-
-            if (typeof speakPartnerCards === "function") {
-                speakPartnerCards();
-            } else {
-                console.error("speakPartnerCards function not found");
-            }
-
-        });
-
-    }
+    const voiceStatus =
+        document.getElementById("voiceStatus");
 
 
-    /* ========================================
-       BIDDER WON
-    ======================================== */
+    // Update voice button based on toggle and active round
+    function updateVoiceControls() {
 
-    document.getElementById("bidWin")
-        .addEventListener("click", function () {
-
-            if (roundLocked) return;
-
-            applyResult("WIN");
-
-        });
-
-
-    /* ========================================
-       BIDDER LOST
-    ======================================== */
-
-    document.getElementById("bidLose")
-        .addEventListener("click", function () {
-
-            if (roundLocked) return;
-
-            applyResult("LOSE");
-
-        });
-
-
-    /* ========================================
-       UNDO LAST ROUND
-    ======================================== */
-
-    document.getElementById("undoRound")
-        .addEventListener("click", undoLastRound);
-
-
-    /* ========================================
-       RESET GAME
-    ======================================== */
-
-    document.querySelector(".reset")
-        .addEventListener("click", resetGame);
-
-
-    /* ========================================
-       EDIT / REMOVE PLAYER
-    ======================================== */
-
-    document.addEventListener("click", function (event) {
-
-        if (event.target.classList.contains("edit-btn")) {
-
-            editPlayerName(event.target.dataset.player);
-
+        if (!speakButton || !voiceToggle) {
+            return;
         }
 
-        if (event.target.classList.contains("remove-btn")) {
-
-            removePlayer(event.target.dataset.player);
-
-        }
-
-    });
-
-
-    /* ========================================
-       AUTO SAVE
-    ======================================== */
-
-    document.addEventListener("input", saveGame);
-
-    document.addEventListener("change", saveGame);
-
-
-    /* ========================================
-       CREATE PARTNER SELECTORS
-    ======================================== */
-
-    createPartnerCardSelectors();
-
-    createPartnerNameSelectors();
-
-
-    /* ========================================
-       INITIAL BUTTON STATE
-    ======================================== */
-
-    setResultButtonsEnabled(false);
-
-    setBidderEnabled(false);
-
-    if (speakButton) {
-        speakButton.disabled = true;
-    }
-
-
-    /* ========================================
-       LOAD SAVED GAME
-    ======================================== */
-
-    setTimeout(loadGame, 300);
-
-});
+        const voiceEnabled = voiceToggle
