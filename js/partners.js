@@ -147,3 +147,81 @@ function savePartners() {
         if (select.value) partners.push(select.value);
     });
 }
+
+/********************************************
+ SPEAK PARTNER CARDS
+********************************************/
+
+function speakPartnerCards() {
+
+    if (!("speechSynthesis" in window)) {
+        alert("Voice announcement is not supported.");
+        return;
+    }
+
+    const positions = document.querySelectorAll(".card-position");
+    const suits = document.querySelectorAll(".partner-suit");
+    const ranks = document.querySelectorAll(".partner-rank");
+
+    const suitNames = {
+        "♠": "Spades",
+        "♥": "Hearts",
+        "♦": "Diamonds",
+        "♣": "Clubs"
+    };
+
+    const rankNames = {
+        "A": "Ace",
+        "K": "King",
+        "Q": "Queen",
+        "J": "Jack",
+        "3": "Three"
+    };
+
+    let announcements = [];
+
+    for (let i = 0; i < suits.length; i++) {
+
+        const position = positions[i].value;
+        const suit = suits[i].value;
+        const rank = ranks[i].value;
+
+        if (!position && !suit && !rank) {
+            continue;
+        }
+
+        if (!suit || !rank) {
+            alert("Complete partner card " + (i + 1));
+            return;
+        }
+
+        const cardName =
+            rankNames[rank] + " of " + suitNames[suit];
+
+        announcements.push(
+            (position ? position + " selected card" : "Card " + (i + 1))
+            + ", " + cardName
+        );
+    }
+
+    if (announcements.length === 0) {
+        alert("Please select partner cards first.");
+        return;
+    }
+
+    const message =
+        "Partner cards confirmation. " +
+        announcements.join(". ") +
+        ". Please confirm.";
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(message);
+
+    speech.lang = "en-US";
+    speech.rate = 0.85;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
