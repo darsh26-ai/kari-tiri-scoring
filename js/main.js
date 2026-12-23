@@ -6,54 +6,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
     populateBidPoints();
 
-    /* ========================================
-       ADD PLAYER
-    ======================================== */
+    /* Buttons */
+    document.querySelector(".add").addEventListener("click", addPlayer);
+    document.querySelector(".round").addEventListener("click", addRound);
 
-    document.querySelector(".add")
-        .addEventListener("click", addPlayer);
+    document.getElementById("bidWin").addEventListener("click", function () {
+        if (roundLocked) return;
+        applyResult("WIN");
+    });
 
+    document.getElementById("bidLose").addEventListener("click", function () {
+        if (roundLocked) return;
+        applyResult("LOSE");
+    });
 
-    /* ========================================
-       ADD ROUND
-    ======================================== */
+    document.getElementById("undoRound").addEventListener("click", undoLastRound);
+    document.querySelector(".reset").addEventListener("click", resetGame);
 
-    document.getElementById("addRoundBtn")
-        .addEventListener("click", addRound);
+    /* Edit / Remove buttons inside the table header */
+    document.addEventListener("click", function (event) {
+        if (event.target.classList.contains("edit-btn")) {
+            editPlayerName(event.target.dataset.player);
+        }
+        if (event.target.classList.contains("remove-btn")) {
+            removePlayer(event.target.dataset.player);
+        }
+    });
 
+    /* Auto save */
+    document.addEventListener("input", saveGame);
+    document.addEventListener("change", saveGame);
 
-    /* ========================================
-       VOICE ANNOUNCEMENT CONTROLS
-    ======================================== */
+    createPartnerCardSelectors();
+    createPartnerNameSelectors();
 
-    const speakButton =
-        document.getElementById("speakPartnerCards");
+    /* No active round when application starts */
+    setResultButtonsEnabled(false);
+    setBidderEnabled(false);
 
-    const voiceToggle =
-        document.getElementById("voiceToggle");
-
-    const voiceStatus =
-        document.getElementById("voiceStatus");
-
-
-    // Update voice button based on toggle and active round
-   function updateVoiceControls() {
-
-    if (!speakButton || !voiceToggle) {
-        return;
-    }
-
-    const voiceEnabled = voiceToggle.checked;
-
-    if (voiceStatus) {
-        voiceStatus.textContent =
-            voiceEnabled ? "ON" : "OFF";
-    }
-
-    speakButton.disabled =
-        !voiceEnabled || !currentRound;
-
-    if (!voiceEnabled && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
-}
+    /* Load saved game */
+    setTimeout(loadGame, 300);
+});
