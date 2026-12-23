@@ -6,6 +6,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     populateBidPoints();
 
+   document.getElementById("speakPartnerCards")
+    .addEventListener("click", speakPartnerCards);
+ 
     /* Buttons */
     document.querySelector(".add").addEventListener("click", addPlayer);
     document.querySelector(".round").addEventListener("click", addRound);
