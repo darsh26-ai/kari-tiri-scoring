@@ -2,37 +2,9 @@
  ROUNDS: add, result, undo, reset
 ********************************************/
 
-/********************************************
- UPDATE SPEAK BUTTON STATE
-********************************************/
-
-function updateSpeakButtonState() {
-
-    const speakButton =
-        document.getElementById("speakPartnerCards");
-
-    const voiceToggle =
-        document.getElementById("voiceToggle");
-
-    if (!speakButton) {
-        return;
-    }
-
-    const voiceEnabled =
-        voiceToggle ? voiceToggle.checked : true;
-
-    speakButton.disabled =
-        !currentRound || !voiceEnabled;
-}
-
-
-/********************************************
- ADD ROUND
-********************************************/
-
 function addRound() {
 
-    // Prevent creating a second unfinished round
+    /* Prevent creating a second unfinished round */
     if (currentRound) {
         alert(
             "⚠️ This round is still waiting for a result.\n\n" +
@@ -56,40 +28,29 @@ function addRound() {
         result: ""
     };
 
-    // Enable result buttons
+    /* Unlock result buttons for this new round */
     setResultButtonsEnabled(true);
 
-    // Enable speaker only when Voice is ON
-    updateSpeakButtonState();
-
-    const tbody = document.getElementById("scoreBody");
-    const row = document.createElement("tr");
+    let tbody = document.getElementById("scoreBody");
+    let row = document.createElement("tr");
 
     row.dataset.round = roundCount;
     row.innerHTML = `<td>Game ${roundCount}</td>`;
 
     players.forEach(function (player) {
-
         row.insertAdjacentHTML("beforeend", `
             <td>
-                <input
-                    type="number"
-                    value="0"
-                    class="score-input"
-                    data-player="${player.name}"
-                    readonly
-                >
+                <input type="number" value="0" class="score-input"
+                    data-player="${player.name}" readonly>
             </td>
         `);
-
     });
 
     tbody.appendChild(row);
 
-    // Reset previous round selections
     clearRoundSelections();
 
-    // Enable Highest Bidder
+    /* Round is active, so allow bidder selection */
     setBidderEnabled(true);
 
     saveGame();
@@ -101,11 +62,6 @@ function addRound() {
     );
 }
 
-
-/********************************************
- PREPARE CURRENT ROUND
-********************************************/
-
 function prepareCurrentRound() {
 
     if (!currentRound) {
@@ -113,12 +69,8 @@ function prepareCurrentRound() {
         return false;
     }
 
-    currentRound.bidder =
-        document.getElementById("highestBidder").value;
-
-    currentRound.bid =
-        Number(document.getElementById("bidPoints").value);
-
+    currentRound.bidder = document.getElementById("highestBidder").value;
+    currentRound.bid = Number(document.getElementById("bidPoints").value);
     currentRound.partners = [...partners];
 
     if (!currentRound.bidder) {
@@ -128,11 +80,6 @@ function prepareCurrentRound() {
 
     return true;
 }
-
-
-/********************************************
- APPLY ROUND RESULT
-********************************************/
 
 function applyResult(result) {
 
@@ -149,109 +96,62 @@ function applyResult(result) {
         return;
     }
 
-    if (!prepareCurrentRound()) {
-        return;
-    }
+    if (!prepareCurrentRound()) return;
 
-    const rows =
-        document.querySelectorAll("#scoreBody tr");
-
-    const row = rows[rows.length - 1];
+    let rows = document.querySelectorAll("#scoreBody tr");
+    let row = rows[rows.length - 1];
 
     if (!row) {
         alert("Round row not found.");
         return;
     }
 
-    const inputs =
-        row.querySelectorAll(".score-input");
+    let inputs = row.querySelectorAll(".score-input");
 
-    /* ========================================
-       CALCULATE SCORES
-    ======================================== */
-
+    /* ----- CALCULATE SCORES ----- */
     inputs.forEach(function (input) {
 
-        const player = input.dataset.player;
+        let player = input.dataset.player;
         let score = 0;
 
-        // Bidder
         if (player === currentRound.bidder) {
-
-            if (result === "WIN") {
-                score = currentRound.bid * 2;
-            }
-            else if (result === "LOSE") {
-                score = -currentRound.bid;
-            }
-
+            /* Bidder */
+            if (result === "WIN") score = currentRound.bid * 2;
+            else if (result === "LOSE") score = -currentRound.bid;
         }
-
-        // Partners
         else if (currentRound.partners.includes(player)) {
-
-            if (result === "WIN") {
-                score = currentRound.bid;
-            }
-            else if (result === "LOSE") {
-                score = 0;
-            }
-
+            /* Partners */
+            if (result === "WIN") score = currentRound.bid;
+            else if (result === "LOSE") score = 0;
         }
-
-        // Non-partners
         else {
-
-            if (result === "LOSE") {
-                score = currentRound.bid;
-            }
-            else if (result === "WIN") {
-                score = 0;
-            }
-
+            /* Non-partners */
+            if (result === "LOSE") score = currentRound.bid;
+            else if (result === "WIN") score = 0;
         }
 
         input.value = score;
-
     });
 
-
-    /* ========================================
-       SAVE ROUND RESULT
-    ======================================== */
-
+    /* ----- SAVE RESULT ----- */
     currentRound.result = result;
 
-    const roundData = {
-
+    let roundData = {
         number: currentRound.number,
-
         bidder: currentRound.bidder,
-
         bid: currentRound.bid,
-
         partners: [...currentRound.partners],
-
         result: currentRound.result,
-
         scores: {}
-
     };
 
     inputs.forEach(function (input) {
-
-        roundData.scores[input.dataset.player] =
-            Number(input.value);
-
+        roundData.scores[input.dataset.player] = Number(input.value);
     });
 
     rounds.push(roundData);
 
-
-    /* ========================================
-       LOCK COMPLETED ROUND
-    ======================================== */
-
+    /* ----- LOCK THIS ROUND ----- */
     setResultButtonsEnabled(false);
 
     calculateTotals();
@@ -259,22 +159,16 @@ function applyResult(result) {
     row.cells[0].innerHTML = `
         Game ${currentRound.number}
         <br>
-        <small>
-            ${result === "WIN"
-                ? "🏆 Bidder Won"
-                : "❌ Bidder Lost"}
-        </small>
+        <small>${result === "WIN" ? "🏆 Bidder Won" : "❌ Bidder Lost"}</small>
     `;
 
     currentRound = null;
 
-    // Disable speaker
-    updateSpeakButtonState();
+    setResultButtonsEnabled(false);
 
-    // Disable bidder
+    /* Lock bidder until the next Add Round */
     setBidderEnabled(false);
 
-    // Clear selections
     clearRoundSelections();
 
     saveGame();
@@ -287,19 +181,11 @@ function applyResult(result) {
     );
 }
 
-
-/********************************************
- UNDO LAST ROUND
-********************************************/
-
 function undoLastRound() {
 
-    const password =
-        prompt("My bad");
+    const password = prompt("Enter password to undo last round:");
 
-    if (password === null) {
-        return;
-    }
+    if (password === null) return;
 
     if (password !== UNDO_PASSWORD) {
         alert("❌ Incorrect password!");
@@ -315,9 +201,7 @@ function undoLastRound() {
 
     roundCount = rounds.length;
 
-    const tbody =
-        document.getElementById("scoreBody");
-
+    const tbody = document.getElementById("scoreBody");
     if (tbody.lastElementChild) {
         tbody.removeChild(tbody.lastElementChild);
     }
@@ -325,40 +209,25 @@ function undoLastRound() {
     calculateTotals();
     saveGame();
 
-    alert(
-        "Last round undone: Game " + removed.number
-    );
+    alert("Last round undone: Game " + removed.number);
 }
-
-
-/********************************************
- RESET GAME
-********************************************/
 
 function resetGame() {
 
-    const password =
-        prompt("Restart");
+    const password = prompt("Enter password to reset the game:");
 
-    if (password === null) {
-        return;
-    }
+    if (password === null) return;
 
     if (password !== RESET_PASSWORD) {
         alert("❌ Incorrect password!");
         return;
     }
 
-    if (!confirm("Start a new game?")) {
-        return;
-    }
+    if (!confirm("Start a new game?")) return;
 
     try {
         localStorage.removeItem(STORAGE_KEY);
-    }
-    catch (e) {
-        console.log("Storage unavailable");
-    }
+    } catch (e) {}
 
     players = [];
     rounds = [];
@@ -367,18 +236,8 @@ function resetGame() {
     partners = [];
     partnerCards = [];
 
-    // Disable speaker
-    updateSpeakButtonState();
-
-    // Stop voice announcement
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
-
     document.getElementById("scoreBody").innerHTML = "";
-
     document.getElementById("playerName").value = "";
-
     document.getElementById("highestBidder").innerHTML =
         '<option value="">Select Player</option>';
 
@@ -387,9 +246,7 @@ function resetGame() {
     updateStatistics();
 
     document.getElementById("highestScore").innerHTML = "0";
-
-    document.querySelector(".badge").innerHTML =
-        "No Scores Yet";
+    document.querySelector(".badge").innerHTML = "No Scores Yet";
 
     createPartnerCardSelectors();
     createPartnerNameSelectors();
