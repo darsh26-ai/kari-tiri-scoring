@@ -43,7 +43,17 @@
 <!-- PARTNERS -->
 <section class="partner-section">
     <div class="card">
-        <h3>🃏 Partner Cards</h3>
+        <div class="partner-head">
+            <h3>🃏 Partner Cards</h3>
+            <div class="voice-controls">
+                <label class="switch">
+                    <input type="checkbox" id="speakToggle" role="switch">
+                    <span class="slider" aria-hidden="true"></span>
+                    <span id="speakState">Voice off</span>
+                </label>
+                <button type="button" id="speakCards" disabled>🔊 Speak</button>
+            </div>
+        </div>
         <div id="partnerCardsContainer"></div>
     </div>
 
@@ -99,6 +109,7 @@
 <script src="js/players.js"></script>
 <script src="js/partners.js"></script>
 <script src="js/rounds.js"></script>
+<script src="js/speak.js"></script>
 <script src="js/main.js"></script>
 
 </body>
