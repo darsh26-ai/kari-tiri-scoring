@@ -7,17 +7,49 @@ document.addEventListener("DOMContentLoaded", function () {
     const KEY = "kariNiTiriVoice";
     const toggle = document.getElementById("speakToggle");
     const button = document.getElementById("speakCards");
-    const label = document.getElementById("speakState");
     const container = document.getElementById("partnerCardsContainer");
 
     if (!("speechSynthesis" in window)) {
         toggle.disabled = true;
-        label.textContent = "Voice not supported";
+        toggle.closest("label").title = "Voice not supported";
         return;
     }
 
     const suitNames = { "♠": "Spades", "♥": "Hearts", "♦": "Diamonds", "♣": "Clubs" };
     const rankNames = { A: "Ace", K: "King", Q: "Queen", J: "Jack", "3": "Three" };
+
+    const guSuits = { "♠": "કાળી", "♥": "લાલ", "♦": "ચરકટ", "♣": "ફલ્લી" };
+    /* [card name, "of", First, Second] - endings follow the card's gender */
+    const male = ["નો", "પહેલો", "બીજો"];
+    const female = ["ની", "પહેલી", "બીજી"];
+    const guRanks = {
+        A: ["એક્કો", ...male], K: ["બાદશાહ", ...male], Q: ["રાણી", ...female],
+        J: ["ગલ્લુ", ...male], "3": ["તીરી", ...female]
+    };
+
+    const phrases = {
+        en: { intro: "Partner cards. ", none: "No partner cards selected" },
+        gu: { intro: "પાર્ટનર પત્તાં. ", none: "કોઈ પાર્ટનર પત્તું પસંદ કર્યું નથી" }
+    };
+
+    const language = document.getElementById("speakLang");
+    const LANG_KEY = "kariNiTiriVoiceLang";
+    let warned = false;
+
+    function gujaratiVoice() {
+        return speechSynthesis.getVoices().find(v => /^gu([-_]|$)/i.test(v.lang));
+    }
+
+    /* Gujarati if chosen, unless this device has voices but none is Gujarati */
+    function currentLang() {
+        if (language.value !== "gu") return "en";
+        if (gujaratiVoice() || !speechSynthesis.getVoices().length) return "gu";
+        if (!warned) {
+            warned = true;
+            alert("No Gujarati voice on this device, so English will be used.");
+        }
+        return "en";
+    }
 
     /* "First Ace of Spades", or "" until suit and card are both picked */
     function describe(row) {
@@ -25,13 +57,21 @@ document.addEventListener("DOMContentLoaded", function () {
         const rank = row.querySelector(".partner-rank").value;
         if (!suit || !rank) return "";
         const position = row.querySelector(".card-position").value;
+        if (currentLang() === "gu") {
+            const [name, of, first, second] = guRanks[rank];
+            const order = position === "First" ? first + " "
+                : position === "Second" ? second + " " : "";
+            return order + guSuits[suit] + of + " " + name;
+        }
         return (position ? position + " " : "") + rankNames[rank] + " of " + suitNames[suit];
     }
 
     function speak(text) {
         speechSynthesis.cancel();
         const message = new SpeechSynthesisUtterance(text);
-        message.lang = "en-US";
+        const voice = currentLang() === "gu" ? gujaratiVoice() : null;
+        if (voice) message.voice = voice;
+        message.lang = currentLang() === "gu" ? "gu-IN" : "en-US";
         message.rate = 0.9;
         speechSynthesis.speak(message);
     }
@@ -41,14 +81,21 @@ document.addEventListener("DOMContentLoaded", function () {
             .map(describe)
             .filter(Boolean);
         return cards.length
-            ? "Partner cards. " + cards.join(". ")
-            : "No partner cards selected";
+            ? phrases[currentLang()].intro + cards.join(". ")
+            : phrases[currentLang()].none;
     }
 
     function showState() {
-        label.textContent = toggle.checked ? "Voice on" : "Voice off";
         button.disabled = !toggle.checked;
     }
+
+    try { language.value = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
+    speechSynthesis.getVoices(); /* starts loading the voice list */
+
+    language.addEventListener("change", function () {
+        try { localStorage.setItem(LANG_KEY, language.value); } catch (e) {}
+        warned = false;
+    });
 
     try { toggle.checked = localStorage.getItem(KEY) === "on"; } catch (e) {}
     showState();
@@ -56,8 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
     toggle.addEventListener("change", function () {
         try { localStorage.setItem(KEY, toggle.checked ? "on" : "off"); } catch (e) {}
         showState();
-        if (toggle.checked) speak("Voice on");
-        else speechSynthesis.cancel();
+        if (!toggle.checked) speechSynthesis.cancel();
     });
 
     button.addEventListener("click", function () {
