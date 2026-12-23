@@ -47,10 +47,13 @@
             <h3>🃏 Partner Cards</h3>
             <div class="voice-controls">
                 <label class="switch">
-                    <input type="checkbox" id="speakToggle" role="switch">
+                    <input type="checkbox" id="speakToggle" role="switch" aria-label="Voice">
                     <span class="slider" aria-hidden="true"></span>
-                    <span id="speakState">Voice off</span>
                 </label>
+                <select id="speakLang" aria-label="Voice language">
+                    <option value="en">English</option>
+                    <option value="gu">ગુજરાતી</option>
+                </select>
                 <button type="button" id="speakCards" disabled>🔊 Speak</button>
             </div>
         </div>
