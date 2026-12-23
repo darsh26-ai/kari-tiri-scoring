@@ -1,256 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-
-    <title>Kari Ni Tiri - Score Keeper</title>
-
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kari Ni Tiri - Score Keeper</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-
 <div class="container">
 
-    <!-- GAME TITLE -->
-    <header class="title">
-        <h1>🃏 ♠ 3</h1>
-        <p>Scoring</p>
-    </header>
-
-
-    <!-- GAME SETTINGS -->
-    <section class="game-info">
-
-        <div class="card">
-            <label for="highestBidder">👤 Highest Bidder</label>
-
-            <select id="highestBidder" disabled>
-                <option value="">Select Player</option>
-            </select>
-        </div>
-
-
-        <div class="card">
-            <label for="bidPoints">🎯 Bid Points</label>
-
-            <select id="bidPoints"></select>
-        </div>
-
-
-        <div class="card">
-            <label for="wildSuit">Wild Card</label>
-
-            <select
-                id="wildSuit"
-                onchange="this.style.color=this.options[this.selectedIndex].dataset.color"
-            >
-                <option data-color="black" style="color:black">♠ Spades</option>
-                <option data-color="red" style="color:red">♥ Hearts</option>
-                <option data-color="red" style="color:red">♦ Diamonds</option>
-                <option data-color="black" style="color:black">♣ Clubs</option>
-            </select>
-        </div>
-
-    </section>
-
-
-    <!-- PARTNERS -->
-    <section class="partner-section">
-
-        <!-- PARTNER CARDS -->
-        <div class="card">
-
-            <h3>🃏 Partner Cards</h3>
-
-            <div id="partnerCardsContainer"></div>
-
-
-            <!-- VOICE ANNOUNCEMENT TOGGLE -->
-            <div class="voice-toggle-container">
-
-                <label
-                    class="voice-toggle-label"
-                    for="voiceToggle"
-                >
-                    🔊 Voice Announcement
-                </label>
-
-                <label class="voice-switch">
-
-                    <input
-                        type="checkbox"
-                        id="voiceToggle"
-                        checked
-                    >
-
-                    <span class="voice-slider"></span>
-
-                </label>
-
-                <span id="voiceStatus">ON</span>
-
-            </div>
-
-
-            <!-- SPEAK PARTNER CARDS BUTTON -->
-            <button
-                type="button"
-                id="speakPartnerCards"
-                class="round"
-                disabled
-            >
-                🔊 Speak Partner Cards
-            </button>
-
-        </div>
-
-
-        <!-- PARTNER NAMES -->
-        <div class="card">
-
-            <h3>🤝 Partners</h3>
-
-            <div id="partnerNamesContainer"></div>
-
-        </div>
-
-    </section>
-
-
-    <!-- PLAYER BUTTONS -->
-    <section class="player-panel">
-
-        <input
-            id="playerName"
-            placeholder="Enter Player Name"
-        >
-
-        <button
-            type="button"
-            class="add"
-        >
-            ➕ Add Player
-        </button>
-
-        <!-- UNIQUE ADD ROUND ID -->
-        <button
-            type="button"
-            class="round"
-            id="addRoundBtn"
-        >
-            🎲 Add Round
-        </button>
-
-        <button
-            type="button"
-            class="round"
-            id="bidWin"
-            disabled
-        >
-            🏆 Bidder Won
-        </button>
-
-        <button
-            type="button"
-            class="round"
-            id="bidLose"
-            disabled
-        >
-            ❌ Bidder Lost
-        </button>
-
-        <button
-            type="button"
-            class="round"
-            id="undoRound"
-        >
-            ↩️ Undo Last Round
-        </button>
-
-        <button
-            type="button"
-            class="reset"
-            id="resetGame"
-        >
-            🧹 Reset
-        </button>
-
-    </section>
-
-
-    <!-- STATISTICS -->
-    <section class="stats">
-
-        <div class="stat-card">
-            <h4>Players</h4>
-            <span id="playerCount">0</span>
-        </div>
-
-        <div class="stat-card">
-            <h4>Rounds</h4>
-            <span id="roundCount">0</span>
-        </div>
-
-        <div class="stat-card">
-            <h4>Highest Score</h4>
-            <span id="highestScore">0</span>
-        </div>
-
-    </section>
-
-
-    <!-- SCORE DASHBOARD -->
-    <section class="dashboard">
-
-        <div class="table-card">
-
-            <table>
-
-                <thead>
-                    <tr id="headerRow">
-                        <th>Round</th>
-                    </tr>
-                </thead>
-
-                <tbody id="scoreBody"></tbody>
-
-                <tfoot>
-                    <tr id="totalRow">
-                        <td>Total</td>
-                    </tr>
-                </tfoot>
-
-            </table>
-
-        </div>
-
-
-        <!-- LEADERBOARD -->
-        <aside class="leader">
-
-            <h2>🏆 Current Leader</h2>
-
-            <div class="badge">
-                No Scores Yet
-            </div>
-
-            <div id="remainingUnderLeader"></div>
-
-        </aside>
-
-    </section>
+<header class="title">
+    <h1>🃏 ♠ 3</h1>
+    <p>Scoring</p>
+</header>
+
+<!-- GAME SETTINGS -->
+<section class="game-info">
+    <div class="card">
+        <label>👤 Highest Bidder</label>
+        <select id="highestBidder">
+            <option value="">Select Player</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <label>🎯 Bid Points</label>
+        <select id="bidPoints"></select>
+    </div>
+
+    <div class="card">
+        <label>Wild Card </label>
+        <select id="wildSuit" onchange="this.style.color=this.options[this.selectedIndex].dataset.color">
+            <option data-color="black" style="color:black">♠ Spades</option>
+            <option data-color="red" style="color:red">♥ Hearts</option>
+            <option data-color="red" style="color:red">♦ Diamonds</option>
+            <option data-color="black" style="color:black">♣ Clubs</option>
+        </select>
+    </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partner-section">
+    <div class="card">
+        <h3>🃏 Partner Cards</h3>
+        <div id="partnerCardsContainer"></div>
+    </div>
+
+    <div class="card">
+        <h3>🤝 Partners</h3>
+        <div id="partnerNamesContainer"></div>
+    </div>
+</section>
+
+<!-- PLAYER BUTTONS -->
+<section class="player-panel">
+    <input id="playerName" placeholder="Enter Player Name">
+
+    <button class="add">➕ Add Player</button>
+    <button class="round">🎲 Add Round</button>
+    <button class="round" id="bidWin">🏆 Bidder Won</button>
+    <button class="round" id="bidLose">❌ Bidder Lost</button>
+    <button class="round" id="undoRound">↩️ Undo Last Round</button>
+    <button class="reset" id="resetGame">🧹 Reset</button>
+</section>
+
+<!-- STATISTICS -->
+<section class="stats">
+    <div class="stat-card"><h4>Players</h4><span id="playerCount">0</span></div>
+    <div class="stat-card"><h4>Rounds</h4><span id="roundCount">0</span></div>
+    <div class="stat-card"><h4>Highest Score</h4><span id="highestScore">0</span></div>
+</section>
+
+<!-- SCORE DASHBOARD -->
+<section class="dashboard">
+    <div class="table-card">
+        <table>
+            <thead><tr id="headerRow"><th>Round</th></tr></thead>
+            <tbody id="scoreBody"></tbody>
+            <tfoot><tr id="totalRow"><td>Total</td></tr></tfoot>
+        </table>
+    </div>
+
+    <aside class="leader">
+        <h2>🏆 Current Leader</h2>
+        <div class="badge">No Scores Yet</div>
+        <div id="remainingUnderLeader"></div>
+    </aside>
+</section>
 
 </div>
 
-
-<!-- JAVASCRIPT FILES -->
 <!-- Load order matters: state first, main last -->
-
 <script src="js/state.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/storage.js"></script>
