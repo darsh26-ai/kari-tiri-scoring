@@ -40,13 +40,22 @@ document.addEventListener("DOMContentLoaded", function () {
         return speechSynthesis.getVoices().find(v => /^gu([-_]|$)/i.test(v.lang));
     }
 
+    function hindiVoice() {
+        return speechSynthesis.getVoices().find(v => /^hi([-_]|$)/i.test(v.lang));
+    }
+
+    /* Gujarati script sits exactly 0x180 above Devanagari, so a Hindi voice can read it */
+    function toDevanagari(text) {
+        return text.replace(/[\u0A81-\u0AEF]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x180));
+    }
+
     /* Gujarati if chosen, unless this device has voices but none is Gujarati */
     function currentLang() {
         if (language.value !== "gu") return "en";
-        if (gujaratiVoice() || !speechSynthesis.getVoices().length) return "gu";
+        if (gujaratiVoice() || hindiVoice() || !speechSynthesis.getVoices().length) return "gu";
         if (!warned) {
             warned = true;
-            alert("No Gujarati voice on this device, so English will be used.");
+            alert("No Gujarati or Hindi voice on this device, so English will be used.");
         }
         return "en";
     }
@@ -67,11 +76,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function speak(text) {
-        speechSynthesis.cancel();
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        speechSynthesis.resume();
         const message = new SpeechSynthesisUtterance(text);
-        const voice = currentLang() === "gu" ? gujaratiVoice() : null;
-        if (voice) message.voice = voice;
-        message.lang = currentLang() === "gu" ? "gu-IN" : "en-US";
+        const gujarati = currentLang() === "gu";
+        const voice = gujarati ? gujaratiVoice() || hindiVoice() : null;
+        message.lang = gujarati ? "gu-IN" : "en-US";
+        if (voice) {
+            message.voice = voice;
+            message.lang = voice.lang;
+            if (/^hi/i.test(voice.lang)) message.text = toDevanagari(text);
+        }
         message.rate = 0.9;
         speechSynthesis.speak(message);
     }
@@ -103,7 +118,14 @@ document.addEventListener("DOMContentLoaded", function () {
     toggle.addEventListener("change", function () {
         try { localStorage.setItem(KEY, toggle.checked ? "on" : "off"); } catch (e) {}
         showState();
-        if (!toggle.checked) speechSynthesis.cancel();
+        if (toggle.checked) {
+            /* Silent utterance on this tap: phones may block speech until one */
+            const unlock = new SpeechSynthesisUtterance(" ");
+            unlock.volume = 0;
+            speechSynthesis.speak(unlock);
+        } else {
+            speechSynthesis.cancel();
+        }
     });
 
     button.addEventListener("click", function () {
