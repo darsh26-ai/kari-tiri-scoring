@@ -300,5 +300,5 @@ tfoot{ background:#edf2f7; font-weight:bold; }
 .switch input:checked + .slider{ background:var(--success); }
 .switch input:checked + .slider::after{ transform:translateX(22px); }
 .switch input:focus-visible + .slider{ outline:3px solid gold; outline-offset:2px; }
-#speakLang{ width:auto; padding:7px 12px; }
+#speakLang{ width:auto; padding:7px 12px; -webkit-appearance:menulist; appearance:auto; }
 #speakCards{ width:auto; padding:8px 14px; background:var(--primary); }
