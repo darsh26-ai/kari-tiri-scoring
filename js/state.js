@@ -17,7 +17,7 @@ let roundLocked = true;
 const STORAGE_KEY = "kariNiTiri";
 
 /* Change passwords here */
-const UNDO_PASSWORD = "Innocent mistake";
+const UNDO_PASSWORD = "My Bad";
 const RESET_PASSWORD = "Restart";
 
 const playerColors = [
