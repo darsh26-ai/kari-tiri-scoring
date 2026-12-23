@@ -31,6 +31,8 @@ function addRound() {
     /* Unlock result buttons for this new round */
     setResultButtonsEnabled(true);
 
+   document.getElementById("speakPartnerCards").disabled = false;
+
     let tbody = document.getElementById("scoreBody");
     let row = document.createElement("tr");
 
@@ -164,6 +166,8 @@ function applyResult(result) {
 
     currentRound = null;
 
+    document.getElementById("speakPartnerCards").disabled = true;
+ 
     setResultButtonsEnabled(false);
 
     /* Lock bidder until the next Add Round */
@@ -236,6 +240,7 @@ function resetGame() {
     partners = [];
     partnerCards = [];
 
+    document.getElementById("speakPartnerCards").disabled = true;
     document.getElementById("scoreBody").innerHTML = "";
     document.getElementById("playerName").value = "";
     document.getElementById("highestBidder").innerHTML =
