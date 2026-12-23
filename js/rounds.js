@@ -2,6 +2,35 @@
  ROUNDS: add, result, undo, reset
 ********************************************/
 
+/********************************************
+ UPDATE SPEAK BUTTON STATE
+********************************************/
+
+function updateSpeakButtonState() {
+
+    const speakButton =
+        document.getElementById("speakPartnerCards");
+
+    const voiceToggle =
+        document.getElementById("voiceToggle");
+
+    if (!speakButton) {
+        return;
+    }
+
+    const voiceEnabled =
+        voiceToggle ? voiceToggle.checked : true;
+
+    // Enable only when a round is active and voice is ON
+    speakButton.disabled =
+        !currentRound || !voiceEnabled;
+}
+
+
+/********************************************
+ ADD ROUND
+********************************************/
+
 function addRound() {
 
     /* Prevent creating a second unfinished round */
@@ -31,7 +60,8 @@ function addRound() {
     /* Unlock result buttons for this new round */
     setResultButtonsEnabled(true);
 
-   document.getElementById("speakPartnerCards").disabled = false;
+    /* Enable speaker only when Voice is ON */
+    updateSpeakButtonState();
 
     let tbody = document.getElementById("scoreBody");
     let row = document.createElement("tr");
@@ -64,6 +94,11 @@ function addRound() {
     );
 }
 
+
+/********************************************
+ PREPARE CURRENT ROUND
+********************************************/
+
 function prepareCurrentRound() {
 
     if (!currentRound) {
@@ -82,6 +117,11 @@ function prepareCurrentRound() {
 
     return true;
 }
+
+
+/********************************************
+ APPLY ROUND RESULT
+********************************************/
 
 function applyResult(result) {
 
@@ -118,146 +158,5 @@ function applyResult(result) {
 
         if (player === currentRound.bidder) {
             /* Bidder */
-            if (result === "WIN") score = currentRound.bid * 2;
-            else if (result === "LOSE") score = -currentRound.bid;
-        }
-        else if (currentRound.partners.includes(player)) {
-            /* Partners */
-            if (result === "WIN") score = currentRound.bid;
-            else if (result === "LOSE") score = 0;
-        }
-        else {
-            /* Non-partners */
-            if (result === "LOSE") score = currentRound.bid;
-            else if (result === "WIN") score = 0;
-        }
-
-        input.value = score;
-    });
-
-    /* ----- SAVE RESULT ----- */
-    currentRound.result = result;
-
-    let roundData = {
-        number: currentRound.number,
-        bidder: currentRound.bidder,
-        bid: currentRound.bid,
-        partners: [...currentRound.partners],
-        result: currentRound.result,
-        scores: {}
-    };
-
-    inputs.forEach(function (input) {
-        roundData.scores[input.dataset.player] = Number(input.value);
-    });
-
-    rounds.push(roundData);
-
-    /* ----- LOCK THIS ROUND ----- */
-    setResultButtonsEnabled(false);
-
-    calculateTotals();
-
-    row.cells[0].innerHTML = `
-        Game ${currentRound.number}
-        <br>
-        <small>${result === "WIN" ? "🏆 Bidder Won" : "❌ Bidder Lost"}</small>
-    `;
-
-    currentRound = null;
-
-    document.getElementById("speakPartnerCards").disabled = true;
- 
-    setResultButtonsEnabled(false);
-
-    /* Lock bidder until the next Add Round */
-    setBidderEnabled(false);
-
-    clearRoundSelections();
-
-    saveGame();
-    updateStatistics();
-
-    alert(
-        result === "WIN"
-            ? "🏆 Bidder Won!\n\nRound has been completed and locked."
-            : "❌ Bidder Lost!\n\nRound has been completed and locked."
-    );
-}
-
-function undoLastRound() {
-
-    const password = prompt("Enter password to undo last round:");
-
-    if (password === null) return;
-
-    if (password !== UNDO_PASSWORD) {
-        alert("❌ Incorrect password!");
-        return;
-    }
-
-    if (rounds.length === 0) {
-        alert("No rounds to undo");
-        return;
-    }
-
-    const removed = rounds.pop();
-
-    roundCount = rounds.length;
-
-    const tbody = document.getElementById("scoreBody");
-    if (tbody.lastElementChild) {
-        tbody.removeChild(tbody.lastElementChild);
-    }
-
-    calculateTotals();
-    saveGame();
-
-    alert("Last round undone: Game " + removed.number);
-}
-
-function resetGame() {
-
-    const password = prompt("Enter password to reset the game:");
-
-    if (password === null) return;
-
-    if (password !== RESET_PASSWORD) {
-        alert("❌ Incorrect password!");
-        return;
-    }
-
-    if (!confirm("Start a new game?")) return;
-
-    try {
-        localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
-
-    players = [];
-    rounds = [];
-    roundCount = 0;
-    currentRound = null;
-    partners = [];
-    partnerCards = [];
-
-    document.getElementById("speakPartnerCards").disabled = true;
-    document.getElementById("scoreBody").innerHTML = "";
-    document.getElementById("playerName").value = "";
-    document.getElementById("highestBidder").innerHTML =
-        '<option value="">Select Player</option>';
-
-    buildTableHeader();
-    buildTotalRow();
-    updateStatistics();
-
-    document.getElementById("highestScore").innerHTML = "0";
-    document.querySelector(".badge").innerHTML = "No Scores Yet";
-
-    createPartnerCardSelectors();
-    createPartnerNameSelectors();
-
-    setResultButtonsEnabled(false);
-    setBidderEnabled(false);
-
-    alert("✅ Game has been reset successfully.");
-}
+            if (result === "WIN") {
+                score = currentRound
