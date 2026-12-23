@@ -45,6 +45,10 @@ function clearRoundSelections() {
         select.value = "";
     });
 
+    document.querySelectorAll(".card-position").forEach(function (select) {
+        select.value = "";
+    });
+
     document.querySelectorAll(".partner-suit").forEach(function (select) {
         select.value = "";
         select.className = "partner-suit";
