@@ -288,3 +288,43 @@ tfoot{ background:#edf2f7; font-weight:bold; }
     .player-panel{ flex-direction:column; }
     button{ width:100%; }
 }
+
+/* =========================
+   SPEAK PARTNER CARDS BUTTON
+========================= */
+
+#speakPartnerCards {
+
+    width: 100%;
+
+    margin-top: 15px;
+
+    padding: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #16a085,
+        #2980b9
+    );
+
+    color: white;
+
+    border: none;
+
+    border-radius: 12px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+#speakPartnerCards:disabled {
+
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+}
