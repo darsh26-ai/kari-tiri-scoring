@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const suitNames = { "♠": "Spades", "♥": "Hearts", "♦": "Diamonds", "♣": "Clubs" };
     const rankNames = { A: "Ace", K: "King", Q: "Queen", J: "Jack", "3": "Three" };
 
-    const guSuits = { "♠": "કાડી", "♥": "લાલ", "♦": "ચરકટ", "♣": "ફલ્લી" };
+    const guSuits = { "♠": "કાળી", "♥": "લાલ", "♦": "ચરકટ", "♣": "ફલ્લી" };
     /* [card name, "of", First, Second] - endings follow the card's gender */
     const male = ["નો", "પહેલો", "બીજો"];
     const female = ["ની", "પહેલી", "બીજી"];
