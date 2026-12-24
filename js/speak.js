@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const phrases = {
         en: { intro: "Partner cards. ", none: "No partner cards selected" },
-        gu: { intro: "પાર્ટનર ના પત્તાં. ", none: "કોઈ પાર્ટનર પત્તું પસંદ કર્યું નથી" }
+        gu: { intro: "તમારા શુભ ચિંતક ના પત્તાં. ", none: "કોઈ પાર્ટનર પત્તું પસંદ કર્યું નથી" }
     };
 
     const language = document.getElementById("speakLang");
